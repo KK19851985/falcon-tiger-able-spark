@@ -2873,3 +2873,71 @@ Insufficient sample: Need 30 closed trades on each coin over the full sample. Go
 
 Deflated Sharpe uses 19 trials. Daily Sharpe 0.0956, hurdle 0.0408, z=0.969. The z statistic is not a probability and it is not a confidence.
 
+## Cycle 43 — 1d — INSUFFICIENT — EMA slow 30 → 40
+
+- At: 2026-11-28T18:57:29.148Z
+- Commit: `b185c0080a5e664aa1cadcd9f2cb6e40abfc666d`
+- Seed: 20261114
+- Data: bundled src/lib/desk/clocks.ts daily plus OKX 1Dutc. 740 bars, 2024-11-18 → 2026-11-27. Hash `60a5b03a3d5bda07d0c31e65941a4601786a3fb19f5f716c32eb7dc7e06bf88d`.
+- Binance probe: HTTP 451, not used.
+- Extension: replaced 2026-11-08; appended 2026-11-09, 2026-11-10, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-14, 2026-11-15, 2026-11-16, 2026-11-17, 2026-11-18, 2026-11-19, 2026-11-20, 2026-11-21, 2026-11-22, 2026-11-23, 2026-11-24, 2026-11-25, 2026-11-26, 2026-11-27.
+- Volume scale (bundle / public): BTC/USD 0.4210, ETH/USD 0.2388, SOL/USD 0.4105.
+- Champion: V-Pro 34/9, EMA 20/30, short-skip EMA 20, volume off (`f17c0e57977215b66ff31083e7d5118fdb0be734adb18eba43dc06d262cad753`).
+- Experiment: EMA slow 30 → 40 (`4c292e3dc0c71bb33642a151e39af446bc11674b2a7bb104daf8051377c7dbe8`).
+
+### Why this experiment
+
+- Champion is V-Pro 34/9, EMA 20/30, short-skip EMA 20, volume off (f17c0e579772).
+- No direction has been rejected twice.
+- Volume lookback does not change a fill while the volume threshold is off, so those 3 moves wait.
+- Eligible held-up steps are exhausted. The next unused one-knob step is the closest remaining grid neighbour.
+- Experiment: EMA slow 30 → 40. One variable. 11 unused moves were eligible. Hash 4c292e3dc0c7.
+
+### Holdout, each coin on its own $10,000, after costs
+
+| Coin | Champion profit | Champion trades | Challenger profit | Challenger trades |
+| --- | ---: | ---: | ---: | ---: |
+| BTC/USD | $4,707.07 | 12 | $4,905.73 | 10 |
+| ETH/USD | $8,276.31 | 9 | $7,824.45 | 9 |
+| SOL/USD | $7,719.57 | 9 | $5,670.15 | 8 |
+
+### Combined book
+
+| Window | Champion profit | Challenger profit | Champion max DD | Challenger max DD | Champion daily Sharpe | Challenger daily Sharpe |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| train | $5,941.96 | $7,223.58 | 35.24% | 30.87% | 0.0566 | 0.0640 |
+| holdout | $7,885.22 | $7,015.76 | 20.24% | 17.38% | 0.1149 | 0.1114 |
+
+Buy and hold on the holdout, equal weight, no costs: -$1,654.35.
+
+Bootstrap 2.5 to 97.5 percent of holdout profit, block resample of daily returns, seed 20261114: champion -$1,077.73 to $30,207.69; challenger -$1,165.49 to $26,758.90.
+
+Walk-forward folds (anchored, scored flat at each fold start):
+
+- 2025-08-16 → 2025-10-03: champion -$919.99 (9 trades), challenger -$794.52 (9 trades).
+- 2025-10-03 → 2025-11-20: champion $1,457.15 (9 trades), challenger $2,068.62 (9 trades).
+- 2025-11-20 → 2026-01-07: champion -$603.42 (4 trades), challenger -$469.93 (3 trades).
+- 2026-01-07 → 2026-02-24: champion $4,822.71 (6 trades), challenger $4,347.26 (6 trades).
+
+Full-sample trades: BTC/USD 28 → 26, ETH/USD 25 → 23, SOL/USD 24 → 22.
+
+Challenger holdout by BTC regime at the entry signal (bull above +5% over 20 days, bear below −5%):
+
+- bull: 11 trades, profit $1,599.39, mean trade 4.03%.
+- bear: 6 trades, profit $3,431.67, mean trade 14.31%.
+- sideways: 10 trades, profit $1,984.70, mean trade 3.92%.
+
+### Verdict
+
+Insufficient sample: Need 30 closed trades on each coin over the full sample. Got BTC/USD 26 (champion 28), ETH/USD 23 (champion 25), SOL/USD 22 (champion 24). Other failed gates: holdout, deflated-sharpe, neighbours.
+
+- fail `trades`: Need 30 closed trades on each coin over the full sample. Got BTC/USD 26 (champion 28), ETH/USD 23 (champion 25), SOL/USD 22 (champion 24).
+- pass `train`: Train profit $5,941.96 → $7,223.58.
+- fail `holdout`: Holdout profit $7,885.22 → $7,015.76. Buy and hold on that window was -$1,654.35.
+- pass `walk-forward`: Beat the champion on 3 of 4 anchored folds. Most means more than half.
+- pass `drawdown`: Max drawdown train 35.24% → 30.87%, holdout 20.24% → 17.38%. No worse means less than or equal to the champion on both windows.
+- fail `deflated-sharpe`: Holdout daily Sharpe 0.1114 did not clear hurdle 0.0407 (z=1.277, trials=20, variance=0.000458). The statistic is not a probability.
+- fail `neighbours`: 2 of 14 one-step neighbours beat the champion's holdout profit. A majority is required, so a one-cell spike does not pass.
+
+Deflated Sharpe uses 20 trials. Daily Sharpe 0.1114, hurdle 0.0407, z=1.277. The z statistic is not a probability and it is not a confidence.
+
